@@ -1,0 +1,2 @@
+# cikarma
+abi için
