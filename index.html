@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Çıkarmada Tahmin Ustası 🎯</title>
+<style>
+  /* ---------- Yazı tipi (Quicksand - Google Fonts) ---------- */
+  @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap');
+
+  :root{
+    --mor:#7c6cf0;
+    --mor-acik:#b3a8ff;
+    --pembe:#ff9fc7;
+    --sari:#ffd86b;
+    --yesil:#5fd6a4;
+    --yesil-koyu:#2fae7e;
+    --turuncu:#ff9a6b;
+    --mavi:#6cc8f0;
+    --metin:#4a4470;
+    --kart:#ffffff;
+    --arka:#f3eeff;
+  }
+
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+
+  body{
+    margin:0;
+    font-family:'Quicksand', 'Trebuchet MS', sans-serif;
+    background:linear-gradient(160deg,#f3eeff 0%,#ffeef6 50%,#eafaff 100%);
+    color:var(--metin);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:flex-start;
+    padding:16px;
+  }
+
+  .uygulama{
+    width:100%;
+    max-width:560px;
+    background:var(--kart);
+    border-radius:28px;
+    box-shadow:0 18px 40px rgba(124,108,240,0.22);
+    padding:24px 22px 30px;
+    margin-top:18px;
+    position:relative;
+    overflow:hidden;
+  }
+
+  /* ---------- Başlık ---------- */
+  header h1{
+    font-size:1.5rem;
+    font-weight:700;
+    text-align:center;
+    margin:4px 0 2px;
+    color:var(--mor);
+  }
+  header p.alt{
+    text-align:center;
+    margin:0 0 14px;
+    font-size:0.82rem;
+    color:#9a93c0;
+    font-weight:600;
+  }
+
+  /* ---------- İlerleme adımları ---------- */
+  .adimlar{
+    display:flex;
+    justify-content:center;
+    gap:8px;
+    margin-bottom:18px;
+  }
+  .adim-nokta{
+    width:34px;height:34px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:700;font-size:0.9rem;
+    background:#ece8ff;color:var(--mor-acik);
+    transition:all .3s ease;
+  }
+  .adim-nokta.aktif{background:var(--mor);color:#fff;transform:scale(1.12);box-shadow:0 6px 14px rgba(124,108,240,.4);}
+  .adim-nokta.tamam{background:var(--yesil);color:#fff;}
+
+  /* ---------- İşlem kartı ---------- */
+  .islem-kart{
+    background:linear-gradient(135deg,var(--mor) 0%,#9a86ff 100%);
+    border-radius:22px;
+    padding:18px 16px;
+    text-align:center;
+    color:#fff;
+    margin-bottom:18px;
+    box-shadow:0 10px 22px rgba(124,108,240,.28);
+  }
+  .islem-kart .etiket{font-size:.8rem;font-weight:600;opacity:.9;letter-spacing:.5px;}
+  .islem-sayilar{
+    font-size:2.6rem;
+    font-weight:700;
+    margin-top:4px;
+    letter-spacing:2px;
+  }
+  .islem-sayilar .esit{opacity:.75;}
+
+  /* ---------- Genel kutu ---------- */
+  .kutu{
+    background:#faf8ff;
+    border:2px dashed var(--mor-acik);
+    border-radius:20px;
+    padding:18px 16px;
+    margin-bottom:14px;
+    animation:girisAnim .35s ease;
+  }
+  @keyframes girisAnim{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+
+  .kutu h2{
+    font-size:1.05rem;
+    margin:0 0 4px;
+    color:var(--mor);
+    display:flex;align-items:center;gap:8px;
+  }
+  .kutu .aciklama{font-size:.85rem;color:#8a83b5;margin:0 0 14px;line-height:1.4;font-weight:500;}
+
+  /* ---------- Strateji butonları ---------- */
+  .strateji-secenek{display:flex;gap:12px;flex-wrap:wrap;}
+  .strateji-btn{
+    flex:1 1 0;
+    min-width:140px;
+    border:3px solid transparent;
+    border-radius:18px;
+    padding:16px 12px;
+    background:#fff;
+    cursor:pointer;
+    font-family:inherit;
+    font-weight:700;
+    color:var(--metin);
+    font-size:1rem;
+    box-shadow:0 6px 14px rgba(124,108,240,.12);
+    transition:transform .15s ease,border-color .2s ease, background .2s;
+    text-align:center;
+  }
+  .strateji-btn .emoji{font-size:1.8rem;display:block;margin-bottom:6px;}
+  .strateji-btn .ipucu{display:block;font-size:.72rem;color:#a39ccb;font-weight:600;margin-top:4px;}
+  .strateji-btn:hover{transform:translateY(-3px);}
+  .strateji-btn.onluk:hover{border-color:var(--mavi);}
+  .strateji-btn.yuzluk:hover{border-color:var(--turuncu);}
+  .strateji-btn.secili{border-color:var(--mor);background:#f1edff;}
+
+  /* ---------- Giriş alanı ---------- */
+  .giris-satir{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap;}
+  input.cevap{
+    flex:1;
+    min-width:120px;
+    font-family:inherit;
+    font-size:1.6rem;
+    font-weight:700;
+    text-align:center;
+    padding:12px;
+    border:3px solid var(--mor-acik);
+    border-radius:16px;
+    color:var(--mor);
+    background:#fff;
+    outline:none;
+    transition:border-color .2s, box-shadow .2s;
+  }
+  input.cevap:focus{border-color:var(--mor);box-shadow:0 0 0 4px rgba(124,108,240,.18);}
+  input.cevap::placeholder{color:#cfc8ee;font-weight:600;}
+
+  /* ---------- Ana butonlar ---------- */
+  .btn{
+    font-family:inherit;
+    font-weight:700;
+    font-size:1.05rem;
+    border:none;
+    border-radius:16px;
+    padding:14px 20px;
+    cursor:pointer;
+    color:#fff;
+    transition:transform .15s ease, filter .2s;
+    box-shadow:0 8px 18px rgba(0,0,0,.12);
+  }
+  .btn:hover{transform:translateY(-2px);filter:brightness(1.05);}
+  .btn:active{transform:translateY(0);}
+  .btn-mor{background:linear-gradient(135deg,var(--mor),#9a86ff);}
+  .btn-yesil{background:linear-gradient(135deg,var(--yesil),var(--yesil-koyu));}
+  .btn-sari{background:linear-gradient(135deg,var(--sari),#ffba3a);color:#7a5a00;}
+  .btn-tam{width:100%;margin-top:6px;}
+  .btn:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+
+  /* ---------- İpucu kutusu ---------- */
+  .ipucu-kutu{
+    background:#fff7e6;
+    border-radius:14px;
+    padding:10px 14px;
+    font-size:.82rem;
+    color:#a07b25;
+    font-weight:600;
+    margin-top:12px;
+    border-left:5px solid var(--sari);
+    line-height:1.45;
+  }
+
+  /* ---------- Karşılaştırma / Sonuç ---------- */
+  .sonuc-satir{
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    margin-bottom:14px;
+  }
+  .sonuc-balon{
+    flex:1;
+    border-radius:18px;
+    padding:14px 10px;
+    text-align:center;
+    color:#fff;
+    font-weight:700;
+  }
+  .sonuc-balon .ust{font-size:.72rem;opacity:.9;font-weight:600;}
+  .sonuc-balon .deger{font-size:1.9rem;margin-top:2px;}
+  .balon-tahmin{background:linear-gradient(135deg,var(--mavi),#3aa7e0);}
+  .balon-gercek{background:linear-gradient(135deg,var(--yesil),var(--yesil-koyu));}
+  .balon-fark{background:linear-gradient(135deg,var(--pembe),#f06ca0);}
+
+  /* ---------- Fark çubuğu görsel ---------- */
+  .fark-gorsel{margin:6px 0 16px;}
+  .fark-gorsel .cizgi-arka{
+    height:22px;background:#ece8ff;border-radius:12px;overflow:hidden;position:relative;
+  }
+  .fark-gorsel .cizgi-dolu{
+    height:100%;border-radius:12px;width:0;
+    background:linear-gradient(90deg,var(--yesil),var(--sari),var(--pembe));
+    transition:width 1s cubic-bezier(.2,.8,.3,1);
+  }
+  .fark-gorsel .cizgi-etiket{font-size:.74rem;color:#8a83b5;font-weight:600;margin-top:6px;text-align:center;}
+
+  /* ---------- Geri bildirim ---------- */
+  .geri-bildirim{
+    border-radius:18px;
+    padding:16px 16px;
+    font-size:1rem;
+    font-weight:600;
+    line-height:1.5;
+    margin-bottom:14px;
+    animation:girisAnim .35s ease;
+  }
+  .gb-mukemmel{background:#e3fbf0;color:var(--yesil-koyu);border:2px solid var(--yesil);}
+  .gb-yakin{background:#e9f4ff;color:#1f7fc0;border:2px solid var(--mavi);}
+  .gb-uzak{background:#fff1e6;color:#c9762e;border:2px solid var(--turuncu);}
+  .geri-bildirim .baslik{font-size:1.15rem;font-weight:700;display:block;margin-bottom:4px;}
+
+  .gizli{display:none !important;}
+
+  /* ---------- Puan rozeti ---------- */
+  .puan-rozet{
+    position:absolute;top:18px;right:18px;
+    background:var(--sari);color:#7a5a00;
+    font-weight:700;font-size:.82rem;
+    padding:6px 12px;border-radius:30px;
+    box-shadow:0 4px 10px rgba(255,186,58,.4);
+    display:flex;align-items:center;gap:5px;
+  }
+
+  /* ---------- Konfeti ---------- */
+  .konfeti{position:fixed;top:-20px;width:11px;height:18px;z-index:999;border-radius:2px;animation:dus linear forwards;pointer-events:none;}
+  @keyframes dus{
+    0%{transform:translateY(0) rotate(0);opacity:1;}
+    100%{transform:translateY(105vh) rotate(720deg);opacity:.9;}
+  }
+
+  /* ---------- Yıldız patlama ---------- */
+  .yildiz-pop{position:fixed;font-size:1.6rem;z-index:999;pointer-events:none;animation:yildizUc .9s ease-out forwards;}
+  @keyframes yildizUc{
+    0%{transform:translate(0,0) scale(.3);opacity:1;}
+    100%{transform:translate(var(--dx),var(--dy)) scale(1.2);opacity:0;}
+  }
+
+  @media (max-width:420px){
+    .islem-sayilar{font-size:2.1rem;}
+    .sonuc-balon .deger{font-size:1.5rem;}
+    .strateji-btn{min-width:120px;}
+  }
+</style>
+</head>
+<body>
+<div class="uygulama">
+  <div class="puan-rozet">⭐ <span id="puan">0</span> yıldız</div>
+
+  <header>
+    <h1>🎯 Çıkarmada Tahmin Ustası</h1>
+    <p class="alt">Önce tahmin et, sonra hesapla, sonra karşılaştır!</p>
+  </header>
+
+  <div class="adimlar">
+    <div class="adim-nokta" id="nokta1">1</div>
+    <div class="adim-nokta" id="nokta2">2</div>
+    <div class="adim-nokta" id="nokta3">3</div>
+    <div class="adim-nokta" id="nokta4">4</div>
+  </div>
+
+  <!-- İşlem kartı -->
+  <div class="islem-kart">
+    <div class="etiket">BU İŞLEMİ ÇÖZELİM</div>
+    <div class="islem-sayilar">
+      <span id="sayiA">845</span> − <span id="sayiB">328</span> <span class="esit">= ?</span>
+    </div>
+  </div>
+
+  <!-- ADIM 1: Strateji seçimi -->
+  <div class="kutu" id="adim1">
+    <h2>🧭 1. Adım: Stratejini Seç</h2>
+    <p class="aciklama">Tahmin yaparken sayıları en yakın <b>onluğa mı</b> yoksa en yakın <b>yüzlüğe mi</b> yuvarlamak istersin? Sen karar ver!</p>
+    <div class="strateji-secenek">
+      <button class="strateji-btn onluk" data-strateji="onluk">
+        <span class="emoji">🔟</span>
+        En Yakın Onluk
+        <span class="ipucu">örn: 845 → 850</span>
+      </button>
+      <button class="strateji-btn yuzluk" data-strateji="yuzluk">
+        <span class="emoji">💯</span>
+        En Yakın Yüzlük
+        <span class="ipucu">örn: 845 → 800</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ADIM 2: Tahmin girişi -->
+  <div class="kutu gizli" id="adim2">
+    <h2>🤔 2. Adım: Tahminini Yaz</h2>
+    <p class="aciklama" id="adim2Aciklama">Seçtiğin stratejiyle sayıları yuvarla ve zihinden çıkarma yap. Bulduğun <b>tahmini sonucu</b> yaz.</p>
+    <div class="giris-satir">
+      <input class="cevap" id="tahminInput" type="number" inputmode="numeric" placeholder="Tahminin?">
+      <button class="btn btn-mor" id="tahminBtn">Devam ➜</button>
+    </div>
+    <div class="ipucu-kutu" id="yuvarlamaIpucu"></div>
+  </div>
+
+  <!-- ADIM 3: Gerçek işlem -->
+  <div class="kutu gizli" id="adim3">
+    <h2>✏️ 3. Adım: Kesin Sonuç</h2>
+    <p class="aciklama">Şimdi kağıt-kalem ya da zihinden <b>tam ve kesin</b> çıkarma işlemini yap. Gerçek sonucu buraya yaz.</p>
+    <div class="giris-satir">
+      <input class="cevap" id="gercekInput" type="number" inputmode="numeric" placeholder="Kesin sonuç?">
+      <button class="btn btn-yesil" id="gercekBtn">Karşılaştır 🔍</button>
+    </div>
+  </div>
+
+  <!-- ADIM 4: Karşılaştırma -->
+  <div class="kutu gizli" id="adim4">
+    <h2>📊 4. Adım: Karşılaştırma</h2>
+
+    <div class="sonuc-satir">
+      <div class="sonuc-balon balon-tahmin">
+        <div class="ust">TAHMİNİN</div>
+        <div class="deger" id="sonucTahmin">0</div>
+      </div>
+      <div class="sonuc-balon balon-gercek">
+        <div class="ust">GERÇEK</div>
+        <div class="deger" id="sonucGercek">0</div>
+      </div>
+      <div class="sonuc-balon balon-fark">
+        <div class="ust">FARK</div>
+        <div class="deger" id="sonucFark">0</div>
+      </div>
+    </div>
+
+    <div class="fark-gorsel">
+      <div class="cizgi-arka"><div class="cizgi-dolu" id="cizgiDolu"></div></div>
+      <div class="cizgi-etiket" id="cizgiEtiket">Tahminin gerçeğe ne kadar yakın?</div>
+    </div>
+
+    <div class="geri-bildirim" id="geriBildirim"></div>
+
+    <button class="btn btn-sari btn-tam" id="yeniSoruBtn">🎲 Yeni Soru</button>
+  </div>
+
+</div>
+
+<script>
+/* =========================================================
+   Çıkarmada Tahmin Ustası
+   MEB Kazanım: M.4.1.3.3 — Çıkarma sonucunu tahmin etme,
+   tahmini gerçek sonuçla karşılaştırma.
+   ========================================================= */
+
+const durum = {
+  a:0, b:0, gercekSonuc:0,
+  strateji:null,        // 'onluk' | 'yuzluk'
+  tahmin:null,
+  girilenGercek:null,
+  puan:0
+};
+
+/* ----- Yardımcı: rastgele tam sayı ----- */
+function rastgele(min,max){
+  return Math.floor(Math.random()*(max-min+1))+min;
+}
+
+/* ----- Yuvarlama fonksiyonları ----- */
+function yuvarla(sayi, basamak){ // basamak: 10 veya 100
+  return Math.round(sayi/basamak)*basamak;
+}
+
+/* ----- Yeni soru üret ----- */
+function yeniSoru(){
+  // 3 veya 4 basamaklı sayılar; a > b olacak şekilde
+  const basamakSecimi = Math.random() < 0.5 ? 3 : 4;
+  let a,b;
+  if(basamakSecimi === 3){
+    a = rastgele(300, 999);
+    b = rastgele(100, a-50);
+  } else {
+    a = rastgele(1200, 9999);
+    b = rastgele(300, a-200);
+  }
+  durum.a = a;
+  durum.b = b;
+  durum.gercekSonuc = a - b;
+  durum.strateji = null;
+  durum.tahmin = null;
+  durum.girilenGercek = null;
+
+  document.getElementById('sayiA').textContent = a;
+  document.getElementById('sayiB').textContent = b;
+
+  // Arayüzü sıfırla
+  gosterAdim(1);
+  document.querySelectorAll('.strateji-btn').forEach(b=>b.classList.remove('secili'));
+  document.getElementById('tahminInput').value = '';
+  document.getElementById('gercekInput').value = '';
+  document.getElementById('yuvarlamaIpucu').textContent = '';
+  ['adim2','adim3','adim4'].forEach(id=>document.getElementById(id).classList.add('gizli'));
+  document.getElementById('adim1').classList.remove('gizli');
+}
+
+/* ----- Adım göstergesini güncelle ----- */
+function gosterAdim(n){
+  for(let i=1;i<=4;i++){
+    const nokta = document.getElementById('nokta'+i);
+    nokta.classList.remove('aktif','tamam');
+    if(i < n) nokta.classList.add('tamam');
+    else if(i === n) nokta.classList.add('aktif');
+  }
+}
+
+/* ----- ADIM 1: Strateji seçimi ----- */
+document.querySelectorAll('.strateji-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    durum.strateji = btn.dataset.strateji;
+    document.querySelectorAll('.strateji-btn').forEach(b=>b.classList.remove('secili'));
+    btn.classList.add('secili');
+
+    const basamak = durum.strateji === 'onluk' ? 10 : 100;
+    const yuvA = yuvarla(durum.a, basamak);
+    const yuvB = yuvarla(durum.b, basamak);
+    const isim = durum.strateji === 'onluk' ? 'en yakın onluğa' : 'en yakın yüzlüğe';
+
+    // İpucu: nasıl yuvarlanır göster (cevabı vermeden düşündür)
+    document.getElementById('adim2Aciklama').innerHTML =
+      `Sayıları <b>${isim}</b> yuvarladın. Şimdi yuvarladığın sayılarla zihinden çıkarma yap ve <b>tahmini sonucu</b> yaz.`;
+    document.getElementById('yuvarlamaIpucu').innerHTML =
+      `💡 İpucu: ${durum.a} sayısını ${isim} yuvarlarsan <b>${yuvA}</b>, ${durum.b} sayısını yuvarlarsan <b>${yuvB}</b> olur. Peki ${yuvA} − ${yuvB} kaç eder? 😉`;
+
+    // Adım 2'yi aç
+    document.getElementById('adim1').classList.add('gizli');
+    document.getElementById('adim2').classList.remove('gizli');
+    gosterAdim(2);
+    document.getElementById('tahminInput').focus();
+  });
+});
+
+/* ----- ADIM 2: Tahmini onayla ----- */
+document.getElementById('tahminBtn').addEventListener('click', ()=>{
+  const deger = parseInt(document.getElementById('tahminInput').value, 10);
+  if(isNaN(deger) || deger < 0){
+    sars(document.getElementById('tahminInput'));
+    return;
+  }
+  durum.tahmin = deger;
+  document.getElementById('adim2').classList.add('gizli');
+  document.getElementById('adim3').classList.remove('gizli');
+  gosterAdim(3);
+  document.getElementById('gercekInput').focus();
+});
+
+/* ----- ADIM 3: Gerçek sonucu gir ve karşılaştır ----- */
+document.getElementById('gercekBtn').addEventListener('click', ()=>{
+  const deger = parseInt(document.getElementById('gercekInput').value, 10);
+  if(isNaN(deger) || deger < 0){
+    sars(document.getElementById('gercekInput'));
+    return;
+  }
+  durum.girilenGercek = deger;
+
+  // Öğrenci kesin işlemi yanlış yaptıysa, önce onu nazikçe düşündür
+  if(deger !== durum.gercekSonuc){
+    gercekHataUyari(deger);
+    return;
+  }
+  karsilastir();
+});
+
+/* Kesin işlemde hata varsa: cevabı doğrudan verme, strateji düşündür */
+function gercekHataUyari(girilen){
+  document.getElementById('adim3').classList.remove('gizli');
+  let ipucu = document.getElementById('gercekHataKutu');
+  if(!ipucu){
+    ipucu = document.createElement('div');
+    ipucu.className = 'ipucu-kutu';
+    ipucu.id = 'gercekHataKutu';
+    document.getElementById('adim3').appendChild(ipucu);
+  }
+  ipucu.innerHTML = `🧐 Bir saniye! Kesin sonucu tekrar kontrol edelim. ` +
+    `${durum.a} − ${durum.b} işlemini birler basamağından başlayarak, gerektiğinde <b>onluk bozarak</b> adım adım yapmayı dene. ` +
+    `Acele yok, tekrar hesapla! ✏️`;
+  ipucu.classList.remove('gizli');
+  sars(document.getElementById('gercekInput'));
+}
+
+/* ----- ADIM 4: Karşılaştırma ve geri bildirim ----- */
+function karsilastir(){
+  const hkutu = document.getElementById('gercekHataKutu');
+  if(hkutu) hkutu.classList.add('gizli');
+
+  const tahmin = durum.tahmin;
+  const gercek = durum.gercekSonuc;
+  const fark = Math.abs(gercek - tahmin);
+
+  document.getElementById('sonucTahmin').textContent = tahmin;
+  document.getElementById('sonucGercek').textContent = gercek;
+  document.getElementById('sonucFark').textContent = fark;
+
+  // Yakınlık oranı (görsel çubuk): fark / gerçek -> ne kadar küçükse o kadar dolu yeşil
+  const oran = Math.min(fark / gercek, 1);
+  const yakinlikYuzde = Math.round((1 - oran) * 100);
+  const cizgi = document.getElementById('cizgiDolu');
+  cizgi.style.width = '0';
+  setTimeout(()=>{ cizgi.style.width = yakinlikYuzde + '%'; }, 60);
+  document.getElementById('cizgiEtiket').textContent =
+    `Yakınlık: %${yakinlikYuzde} — Fark ${fark} (Gerçek sonucun %${Math.round(oran*100)} kadarı)`;
+
+  gosterAdim(4);
+  document.getElementById('adim3').classList.add('gizli');
+  document.getElementById('adim4').classList.remove('gizli');
+
+  geriBildirimVer(fark, gercek);
+}
+
+/* ----- Bilişsel ortak geri bildirim sistemi ----- */
+function geriBildirimVer(fark, gercek){
+  const gb = document.getElementById('geriBildirim');
+  gb.classList.remove('gb-mukemmel','gb-yakin','gb-uzak');
+
+  // Eşik: gerçek sonucun yüzdesine göre değerlendir
+  const oran = fark / gercek;
+  const basamak = durum.strateji === 'onluk' ? 10 : 100;
+  const digerStrateji = durum.strateji === 'onluk' ? 'yüzlüğe' : 'onluğa';
+  const digerBasamak = durum.strateji === 'onluk' ? 100 : 10;
+  const digerTahmin = yuvarla(durum.a, digerBasamak) - yuvarla(durum.b, digerBasamak);
+  const digerFark = Math.abs(gercek - digerTahmin);
+
+  let puanKazanc = 0;
+
+  if(fark <= basamak || oran <= 0.02){
+    // MÜKEMMEL
+    gb.classList.add('gb-mukemmel');
+    gb.innerHTML = `<span class="baslik">🌟 Harika!</span>` +
+      `Tahminin ile gerçek sonuç neredeyse aynı (Fark: ${fark}). Sayı hissin çok güçlü! ` +
+      `Yuvarlamayı tam yerinde kullandın. 👏`;
+    puanKazanc = 3;
+    konfetiPatlat();
+    yildizSerp();
+  } else if(oran <= 0.10){
+    // YAKIN
+    gb.classList.add('gb-yakin');
+    let ekstra = '';
+    if(digerFark < fark){
+      ekstra = ` Sence sayıları <b>${digerStrateji}</b> yuvarlasaydık daha mı yakın olurdu? Bir dene bakalım! 🤓`;
+    } else {
+      ekstra = ` Bu strateji bu işlem için gayet isabetliydi! 👍`;
+    }
+    gb.innerHTML = `<span class="baslik">😊 Çok iyi bir strateji kullandın!</span>` +
+      `Tahminin gerçek sonuca çok yakın (Fark: ${fark}).` + ekstra;
+    puanKazanc = 2;
+    yildizSerp();
+  } else {
+    // UZAK
+    gb.classList.add('gb-uzak');
+    const basamakAdi = durum.strateji === 'onluk' ? 'onluğa' : 'yüzlüğe';
+    gb.innerHTML = `<span class="baslik">🧭 Biraz uzaklaştık, hadi beraber düşünelim!</span>` +
+      `${durum.a} sayısını en yakın ${basamakAdi} yuvarlarsak ne olur? ` +
+      `${durum.b} için de aynısını yap. Sonra bu iki yuvarlak sayıyı çıkar. ` +
+      `Belki de <b>${digerStrateji}</b> yuvarlamak bu işlem için daha iyi sonuç verir. Tekrar denemeye ne dersin? 💪`;
+    puanKazanc = 1;
+  }
+
+  durum.puan += puanKazanc;
+  document.getElementById('puan').textContent = durum.puan;
+}
+
+/* ----- Mikro-etkileşim: input sarsma ----- */
+function sars(el){
+  el.style.transition='transform .07s';
+  let x=0;const dizi=[-8,8,-6,6,-3,3,0];
+  const t=setInterval(()=>{
+    el.style.transform=`translateX(${dizi[x]}px)`;
+    x++;
+    if(x>=dizi.length){clearInterval(t);el.style.transform='';}
+  },45);
+}
+
+/* ----- Konfeti animasyonu ----- */
+function konfetiPatlat(){
+  const renkler=['#7c6cf0','#ff9fc7','#ffd86b','#5fd6a4','#6cc8f0','#ff9a6b'];
+  for(let i=0;i<70;i++){
+    const k=document.createElement('div');
+    k.className='konfeti';
+    k.style.left=Math.random()*100+'vw';
+    k.style.background=renkler[Math.floor(Math.random()*renkler.length)];
+    k.style.animationDuration=(2+Math.random()*2)+'s';
+    k.style.animationDelay=(Math.random()*0.4)+'s';
+    k.style.transform=`rotate(${Math.random()*360}deg)`;
+    document.body.appendChild(k);
+    setTimeout(()=>k.remove(),4200);
+  }
+}
+
+/* ----- Yıldız serpme (rozet etrafından) ----- */
+function yildizSerp(){
+  const rozet=document.querySelector('.puan-rozet').getBoundingClientRect();
+  const cx=rozet.left+rozet.width/2;
+  const cy=rozet.top+rozet.height/2;
+  const yildizlar=['⭐','✨','🌟','💫'];
+  for(let i=0;i<10;i++){
+    const y=document.createElement('div');
+    y.className='yildiz-pop';
+    y.textContent=yildizlar[Math.floor(Math.random()*yildizlar.length)];
+    y.style.left=cx+'px';
+    y.style.top=cy+'px';
+    const aci=Math.random()*Math.PI*2;
+    const mes=40+Math.random()*70;
+    y.style.setProperty('--dx',Math.cos(aci)*mes+'px');
+    y.style.setProperty('--dy',(Math.sin(aci)*mes-30)+'px');
+    document.body.appendChild(y);
+    setTimeout(()=>y.remove(),950);
+  }
+}
+
+/* ----- Yeni soru butonu ----- */
+document.getElementById('yeniSoruBtn').addEventListener('click', yeniSoru);
+
+/* ----- Enter tuşu desteği ----- */
+document.getElementById('tahminInput').addEventListener('keydown',e=>{
+  if(e.key==='Enter') document.getElementById('tahminBtn').click();
+});
+document.getElementById('gercekInput').addEventListener('keydown',e=>{
+  if(e.key==='Enter') document.getElementById('gercekBtn').click();
+});
+
+/* ----- Başlat ----- */
+yeniSoru();
+</script>
+</body>
+</html>
